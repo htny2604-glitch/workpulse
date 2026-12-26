@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WorkPulse · Nhật ký công việc</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#163044;font:15px/1.5 "Segoe UI",Arial,sans-serif}header{background:#112e41;color:white}.bar,main{width:min(1200px,94%);margin:auto}.bar,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}.bar{min-height:66px;justify-content:space-between}.bar b{font-size:22px;letter-spacing:-1px}.bar span{color:#b7eadf;font-size:13px}.bar svg{vertical-align:middle;margin-right:9px}main{padding:22px 0 45px}section,article{background:white;border:1px solid #dae3eb;border-radius:14px;padding:18px;margin-bottom:16px}h1,h2,p{margin:0}h1{font-size:clamp(22px,3vw,29px);letter-spacing:-.7px}h2{font-size:18px;margin-bottom:10px}small,.sub{color:#53697a}.sub{margin:4px 0 13px;font-size:14px}button,textarea{font:inherit;color:inherit}button{font-size:14px;font-weight:600;background:white;border:1px solid #ccd7df;padding:8px 13px;border-radius:8px;cursor:pointer}button:hover{background:#ebf5f5}.primary{background:#08685d;border-color:#08685d;color:white}.primary:hover{background:#07564b}textarea{width:100%;font:14px/1.45 Consolas,monospace;padding:11px;border-radius:8px;background:#f9fbfd;border:1px solid #cbd8e0;resize:vertical;display:block;margin-bottom:13px;white-space:pre}button:focus-visible,textarea:focus{outline:3px solid #7ccac6}.right{margin-left:auto}.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.stats article{padding:15px}.stats strong{display:block;font-size:27px;margin-top:6px;line-height:1.2}.stats article:nth-child(3){background:#0c6059;color:white}.stats article:nth-child(3) small{color:#d5f6f1}.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}.pair article{min-width:0}.scroll{overflow:auto}table{border-collapse:collapse;text-align:left;width:100%;font-size:14px;white-space:nowrap}td,th{padding:9px;border-bottom:1px solid #e4eaf0}th{color:#516779;background:#f1f5f9;font-size:13px}.pair td:not(:first-child),.pair th:not(:first-child){text-align:right}tr:last-child td{border:none}td button{padding:4px 8px;font-size:13px}td .link{border:0;color:#006961;padding:0;text-decoration:underline;text-underline-offset:3px}tr:hover{background:#f7fafa}.badge{padding:4px 7px;border-radius:6px;font-size:12px;font-weight:650}.ERROR,.err{color:#a32c36;background:#fff0ef}.WARNING{color:#865009;background:#fff2d8}.VALID{color:#126652;background:#ddf5eb}#message{margin:12px 0 0;padding:8px 12px;border-radius:8px;font-size:14px}#message:not(.err){background:#eff5fa;color:#465d6f}.wrap{white-space:normal;min-width:140px;max-width:240px;overflow-wrap:anywhere}.wide{justify-content:space-between;margin-bottom:12px}.wide h2{margin:0}#trace{color:#096961;font-weight:600}.removed{background:#f1f2f5;color:#556375}.danger{color:#a52f38}.foot{margin-top:10px;font-size:13px;color:#576e80}#groups button{text-align:left}.row button[aria-pressed=true]{border-color:#0a7769;background:#e2f6f0}.off{opacity:.65}
+@media(max-width:960px){.stats{grid-template-columns:repeat(3,1fr)}.pair{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:12px}.stats article{margin:0;padding:12px}.stats strong{font-size:23px}.right{margin-left:0}section,article{padding:13px;margin-bottom:12px}.bar{min-height:58px}.row{gap:7px}button{padding:8px 10px;font-size:13px}.bar span{font-size:11px}.bar b{font-size:19px}.scroll{margin:0 -7px}td,th{padding:8px 6px}.wide{align-items:flex-start}main{padding-top:13px}}
+.stats article,#groups button,#trace,#message{min-width:0;max-width:100%;overflow-wrap:anywhere}
+</style></head><body>
+<header><div class="bar"><b><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#76e0c4"/><path d="M4 17h6l4-10 5 18 4-11 2 3h3" stroke="#133b43" stroke-width="2.5" fill="none" stroke-linejoin="round"/></svg>WorkPulse</b><span>Chạy ngoại tuyến · Không lưu CSV</span></div></header>
+<main><section>
+<h1>Phân tích nhật ký công việc</h1><p class="sub">Dán CSV rồi bấm Phân tích, hoặc chọn tệp để đọc ngay. Phân tích lại sẽ xóa các quyết định trước.</p>
+<textarea aria-label="Nội dung CSV" id="csv" rows="4" placeholder="date,owner,task,minutes,status,project" spellcheck="false"></textarea>
+<div class="row"><button id="go" class="primary">Phân tích</button><button id="open">Mở tệp CSV</button><input type="file" hidden id="file" accept=".csv,text/csv"><button id="demo">Nạp mẫu</button><button id="clear" class="right">Xóa dữ liệu</button></div>
+<p id="message" role="status">Chưa có dữ liệu. Bấm Nạp mẫu để thử 12 bản ghi trong đề.</p></section>
+<div id="report" hidden><div id="stats" class="stats"></div>
+<div class="pair"><article><h2>Theo người</h2><div class="scroll" id="owners"></div></article><article><h2>Theo dự án</h2><div class="scroll" id="projects"></div></article></div>
+<section><div class="row wide"><h2>Nhóm cảnh báo</h2><div class="row"><button id="issues">Xuất lỗi và cảnh báo</button><button id="log">Xuất nhật ký loại</button></div></div>
+<div id="groups" class="row"></div><p class="foot">Bấm tên người, dự án hoặc nhóm để truy vết. Tổng bỏ trùng chỉ là giả định. Tổng đã duyệt thay đổi theo quyết định của bạn.</p></section>
+<section id="detail"><div class="row wide"><h2>Chi tiết bản ghi</h2><div class="row"><button id="all">Tất cả</button><button id="errors">Lỗi</button><button id="warn">Cảnh báo</button><button id="excluded">Đã loại</button></div></div>
+<p id="trace" class="sub" aria-live="polite"></p><div class="scroll" id="records"></div><p class="foot">Trên màn hình nhỏ, vuốt bảng sang ngang để xem các cột còn lại. Chỉ bản ghi WARNING mới có thể bị loại.</p></section></div>
+</main>
+<script type="text/plain" id="sample">date,owner,task,minutes,status,project
+2026-12-01,Alice,Prepare report,30,Done,Alpha
+2026-12-01,Bob,"Call, supplier",45,In Progress,Alpha
+2026-12-01," Alice ",Review report,15,Done,Alpha
+2026-12-01,Carol,Fix dashboard,0,Blocked,Beta
+2026-12-02,Bob,Update spec,60,Done,Beta
+2026-12-02,Alice,Deploy patch,510,In Progress,Alpha
+2026-12-02,Carol,Fix dashboard,30,Blocked,Beta
+2026-02-30,Alice,Correct date,20,Done,Alpha
+2026-12-02,,Missing owner,20,Done,Alpha
+2026-12-02,Bob,Negative minutes,-5,Done,Beta
+2026-12-02,Bob,Decimal minutes,15.5,Done,Beta
+2026-12-01,Alice,Prepare report,30,Done,Alpha</script>
+<script src="src/core.js"></script><script src="src/review.js"></script><script src="src/app.js"></script></body></html>
