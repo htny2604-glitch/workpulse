@@ -30,31 +30,31 @@ Tổng phút nếu bỏ bản trùng = 720 - 30 = 690 phút.
 ## 1. Requirement Check (*) - phút 0-20
 | Chỗ mơ hồ/mâu thuẫn trong email | Vấn đề | Quy tắc giải quyết |
 |---|---|---|
-| “Mấy dòng nhập trùng thì em bỏ đi” và “đừng tự xóa dữ liệu” | Nếu tự xóa, quản lý sẽ không kiểm tra lại được hai lần nhập. | Theo quy tắc 7 và 11, giữ mọi dòng hợp lệ trong tổng gốc, đánh dấu trùng từ lần thứ hai và tính thêm tổng giả định bỏ trùng. Theo mục 12, quản lý quyết định loại và phải ghi lý do. |
-| “Cùng người, cùng việc, cùng ngày mà số phút lại khác nhau” | Cùng tên việc nhưng khác dự án có thể là hai công việc riêng. Email chưa nói rõ vai trò của trạng thái. | Quy tắc 9 yêu cầu trùng ngày, người, việc và dự án. Nếu có ít nhất hai giá trị phút khác nhau, đánh dấu CONFLICT cho cả nhóm, kể cả khi trạng thái khác nhau. |
-| “Ai làm quá nhiều trong ngày thì báo anh biết” | Chưa rõ giới hạn là bao nhiêu, tính theo từng dự án hay cả ngày, có cộng dòng trùng hay không. | Theo quy tắc 3, 8 và 11, cộng các dòng hợp lệ của cùng người trong cùng ngày trên mọi dự án, kể cả bản trùng. Chỉ báo OVERLOAD khi tổng lớn hơn 480 phút. |
+| "Mấy dòng nhập trùng thì em bỏ đi" và "Đừng tự xóa dữ liệu"| Nếu tự xóa, quản lý sẽ không kiểm tra lại được 2 lần nhập. | Theo quy tắc 7 và 11, giữ mọi dòng hợp lệ trong tổng gốc, đánh dấu trùng từ lần thứ hai và tính thêm tổng giả định bỏ trùng. Theo mục 12, quản lý quyết định loại và phải ghi rõ lý do.  |
+| "Cùng người, cùng việc, cùng ngày mà số phút lại khác nhau" | Cùng tên việc nhưng khác dự án có thể là hai công việc khác nhau. Email chưa nói rõ về vai trò của trạng thái | Quy tắc 9 yêu cầu trùng ngày, người, việc và dự án. Nếu có ít nhất 2 giá trị phút khác nhau thì đánh dấu CONFLICT (XUNG ĐỘT) CHO CẢ NHÓM, KỂ CẢ KHI TRẠNG THÁI KHÁC NHAU. |
+| "Ai làm quá nhiều trong ngày thì báo anh biết" | Chưa rõ quá ở đây có giới hạn là bao nhiêu, tính theo dự án hay cả ngày, có tính dòng trùng hay không | Theo quy tắc 3,8,11, chỉ tính các dòng hợp lệ của cùng người trong cùng ngày. Báo OVERLOAD khi tổng lớn hơn 480 phút |
 
-Tình huống đề chưa nói tới, cách tôi xử lý và lý do: Tệp chỉ có header hợp lệ nhưng không có bản ghi. Trả `ok = true`, các tổng bằng 0 và thông báo chưa có bản ghi. Tệp rỗng hoàn toàn thì báo lỗi cấu trúc do thiếu header. Cách này giúp phân biệt mẫu chưa điền với file sai cấu trúc.
+**Tình huống đề chưa nói tới, cách tôi xử lý và lý do:** Tệp có đúng sáu tên cột như yêu cầu nhưng chưa có bản ghi. Ứng dụng trả về `ok=true`, các tổng = 0 và trả về thông báo "CSV chỉ có header, chưa có bản ghi". Cách xử lý này giúp người dùng phân biệt một mẫu nhập liệu chưa điền so với một tệp rỗng hoàn toàn và không có header. 
 
 ## 2. Calculation và Prediction (*) - phút 0-20
-Dữ liệu mẫu: tổng phút = 720, hợp lệ = 8, lỗi = 4, tổng nếu bỏ bản trùng = 690
+**Dữ liệu mẫu: tổng phút = 720, hợp lệ = 8, lỗi = 4, tổng nếu bỏ bản trùng = 690**
 
 Bản ghi lỗi: #8 ngày không tồn tại, #9 thiếu owner, #10 phút âm, #11 phút thập phân (quy tắc 3 và 4). Bản ghi #6 và #12 vẫn hợp lệ nhưng có WARNING. Bỏ trùng #12 thì 720 − 30 = 690 phút.
 
-| Đầu vào cụ thể | Kết quả đúng | Vì sao AI dễ làm sai | Thực tế trên sản phẩm (điền sau) |
-|---|---|---|---|
-| Ngày 01/12/2026, Alice làm Report 300 phút và Other 180 phút tại Alpha. Sau đó đổi việc thứ hai thành 181 phút tại Beta. | Lần đầu đúng 480 phút, không cảnh báo. Lần sau 481 phút, một nhóm OVERLOAD gồm cả hai dòng. | Có thể dùng điều kiện “lớn hơn hoặc bằng” hoặc tách tổng theo dự án. | Test 18 và 19 đạt. Hai lần chạy lần lượt cho 0 và 1 nhóm cảnh báo. |
-| Ba dòng ngày 01/12/2026 cùng Alice, Report, Done, Alpha có phút lần lượt là 230, 230, 21. | Tổng gốc 481, bỏ trùng 251. Dòng 2 có ba lý do DUPLICATE, CONFLICT và OVERLOAD. | Nếu chỉ chọn lý do đầu tiên hoặc xét quá tải sau khi bỏ trùng thì mất cảnh báo. | Test 21 đạt. Có ba nhóm cảnh báo, dòng 2 có đủ ba lý do. |
-| Cùng ngày, người và dự án nhưng khác tên việc. Cột minutes lần lượt là `-5`, `15.5`, `30.0`, `+30`, `1e2`, ô rỗng, hai dấu cách, `12abc`, `0` và `" 30 "`. | Chỉ hai dòng cuối hợp lệ, tổng 30 phút, tám lỗi. | Chuyển kiểu số trước khi kiểm tra chuỗi có thể chấp nhận nhầm `+30`, `1e2` hoặc ô rỗng. | Test 12 đạt với 2 hợp lệ, 8 lỗi và 30 phút. |
+| Đầu vào cụ thể | Kết quả đúng | Vì sao AI dễ làm sai |
+|---|---|---|
+| Ngày 1/12/2026, Alice làm report 300 phút và other 180 phút tại Alpha. Sau đó đổi việc thứ hai thành 181 phút tại Beta | Lần đầu đúng 480 phút, không cảnh báo. Lần thứ hai 481 phút, một nhóm OVERLOAD gồm cả hai dòng | Có thể dùng điều kiện lớn hơn hoặc bằng hoặc tách tổng theo dự án  |
+| Ba dòng ngày 1/12/2026 cùng Alice, Report, Done, Alpha có phút lần lượt là 230, 230, 21 | Tổng gốc 481, bỏ trùng 251. Dòng 2 có ba lý do DUPLICATE, CONFLICT, OVERLOAD. | Nếu chỉ chọn lý do đầu tiên hoặc xét quá tải sau khi bỏ trùng thì mất cảnh báo. |
+| Cùng ngày, người, dự án nhưng khác tên công việc. Cột minutes lần lượt là `-5`, `15.5`, ô rỗng, hai dấu cách, thừa dấu phẩy| Chỉ hai dòng cuối hợp lệ, tổng 30 phút, tám lỗi. | Chuyển kiểu số trước khi kiểm tra chuỗi có thể chấp nhận nhầm +30, 1e2 hoặc ô rỗng. |
 
 ## 3. Error Analysis (*)
 | Lỗi gặp khi xây dựng | Nguyên nhân gốc | Loại lỗi | Phát hiện bằng | Cách sửa |
 |---|---|---|---|---|
-| Nhập 9007199254740993 phút nhưng nhận 9007199254740992. Với chuỗi 400 chữ số 9, kết quả ban đầu là Infinity. | Chuyển trực tiếp mọi chuỗi phút sang Number làm mất độ chính xác hoặc vượt phạm vi biểu diễn. | Ranh giới | Gọi analyze với hai giá trị lớn rồi so kết quả với phép cộng bằng BigInt. | Đọc bằng BigInt. Hàm exact trả số nếu biểu diễn an toàn, nếu vượt ngưỡng thì giữ chuỗi thập phân. Hàm plus và subtract bảo toàn giá trị khi cộng và duyệt. |
+| Nhập 9007199254740993 phút nhưng lại nhận 9007199254740992. Với chuỗi 400 chữ số , kết quả ban đầu là Infinity. | Chuyển trực tiếp mọi chuỗi phút sang Number sẽ làm mất độ chính xác, vượt phạm vi biểu diễn. | Ranh giới | Gọi analyze với hai giá trị lớn rồi so kết quả với phép cộng bằng BigInt. | Đọc bằng BigInt. Hàm exact trả số nếu biểu diễn an toàn, nếu vượt ngưỡng thì giữ chuỗi thập phân. Hàm plus và subtract bảo toàn giá trị khi cộng và duyệt. | 
 
 Loại lỗi: ranh giới / ánh xạ dữ liệu / chuẩn hóa / lọc dữ liệu / lịch ngày / giao diện / hiểu sai yêu cầu / khác
 
-Tình huống đã thử để tìm lỗi: Ngày nhuận, ngày 30/02, CSV có dấu phẩy và xuống dòng trong ô, header đảo cột, 480 và 481 phút, nhiều cảnh báo trên một dòng, loại thiếu lý do, hoàn tác và số phút vượt giới hạn an toàn. Sau khi sửa, hai giá trị rất lớn đều cộng đúng thêm 7 phút và khi loại bản ghi lớn thì tổng đã duyệt còn 7 phút. Hai biểu hiện số quá lớn có cùng nguyên nhân nên ghi chung một lỗi.
+Tình huống đã thử để tìm lỗi: Ngày nhuận, ngày 30/2, CSV có dấu phẩy, xuống dòng trong ô, header đảo cột, 480 và 481 phút, nhiều cảnh báo trên 1 dòng, thiếu lý do, hoàn tác và số phút vượt giới hạn an toàn. Sau khi sửa, hai giá trị rất lớn mỗi cái cộng thêm 7 phút và khi loại bản ghi lớn thì tổng đã duyệt còn 7 phút. Hai biểu hiện số quá lớn có cùng nguyên nhân nên ghi chung 1 lỗi. 
 
 ## 4. AI Usage Log (ít nhất 3 lần)
 
@@ -70,12 +70,14 @@ Kết quả tổng hợp của bản tham khảo sau khi chạy `node --test tes
 
 ## 5. AI Success vs AI Failure (*)
 - AI làm tốt (2 ví dụ, kèm bằng chứng): (1) Test 07 đọc đúng ô có dấu phẩy, ngoặc kép và xuống dòng, tổng 40 phút. (2) Test duyệt #12 xác nhận tổng đã duyệt 690 phút, Alice 555 phút, Alpha 600 phút. Tổng gốc vẫn 720.
-- AI làm sai, thiếu hoặc tôi không chấp nhận (2 ví dụ, kèm bằng chứng): (1) Number làm tròn 9007199254740993 thành 9007199254740992 và biến chuỗi 400 chữ số 9 thành Infinity. (2) Bộ 31 test ban đầu chưa bao phủ giới hạn số nguyên, dù tất cả đều đạt. Phép thử bổ sung ở mục 3 phát hiện vấn đề và xác nhận kết quả 
-**Kết luận:** AI hỗ trợ tốt việc viết mã nguồn, xây dựng giao diện và đề xuất các trường hợp kiểm thử. Tuy nhiên, cần tự kiểm chứng quy tắc nghiệp vụ, phép tính và các trường hợp dữ liệu đặc biệt trước khi sử dụng kết quả.au khi sửa.
+- AI làm sai, thiếu hoặc tôi không chấp nhận (2 ví dụ, kèm bằng chứng): (1) Number làm tròn 9007199254740993 thành 9007199254740992 và biến chuỗi 400 chữ số 9 thành Infinity. (2) Bộ 31 test ban đầu chưa bao phủ giới hạn số nguyên, dù tất cả đều đạt. Phép thử bổ sung ở mục 3 phát hiện vấn đề và xác nhận kết quả sau khi sửa.
+
+**Kết luận:** AI hỗ trợ tốt việc viết mã nguồn, xây dựng giao diện và đề xuất các trường hợp kiểm thử. Tuy nhiên, cần tự kiểm chứng quy tắc nghiệp vụ, phép tính và các trường hợp dữ liệu đặc biệt trước khi sử dụng kết quả.
 
 
 ## 6. Reproducibility
-- Phiên bản Node / Claude Code / model: Node.js v26.14.0 / Claude Code 
+- Phiên bản Node: v26.14.0 (theo kết quả đã ghi).
+- Phiên bản Claude Code và model: Chưa xác minh.
 - Lệnh chạy test và kết quả: `node --test test.cjs review.test.cjs`
 
   ```text
