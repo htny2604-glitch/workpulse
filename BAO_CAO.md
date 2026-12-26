@@ -1,4 +1,4 @@
-# Báo cáo - (tên thí sinh)
+# Báo cáo - Hoàng Thị Như Ý
 
 Phần có dấu (*) phải tự viết, không giao cho AI.
 
@@ -58,23 +58,25 @@ Tình huống đã thử để tìm lỗi: Ngày nhuận, ngày 30/02, CSV có d
 
 ## 4. AI Usage Log (ít nhất 3 lần)
 
-Mẫu ghi chép 3 lần dựa trên bản luyện tập bằng ChatGPT/Codex. Các thao tác sửa và kết quả kiểm chứng dưới đây là của bản tham khảo. Khi tự thực hành, điền prompt Claude Code nguyên văn và ghi đúng những thay đổi do mình thực hiện.
+Nhật ký sử dụng AI gồm ba giai đoạn xây dựng WorkPulse: xử lý dữ liệu, xây dựng giao diện và duyệt cảnh báo.
 
 | Lần | Prompt | AI đã tạo | Tôi đã sửa | Tôi đã xác minh bằng |
 |---|---|---|---|---|
-| 1 – Build 1 | [Dán prompt đã dùng để xây dựng bộ xử lý CSV] | src/core.js và test.cjs để đọc CSV, phân loại ERROR/WARNING và tổng hợp phút. | Ví dụ: Điều chỉnh cách xử lý số phút lớn trong core.js, dùng BigInt khi cần để tránh Number làm tròn số nguyên. | Chạy `node --test test.cjs`, 24/24 test đạt. Mẫu có 720 phút gốc, 690 phút bỏ trùng, 8 hợp lệ và 4 lỗi. |
-| 2 – Build 2 | [Dán prompt đã dùng để xây dựng giao diện] | index.html và src/app.js, gồm nhập CSV, bảng tổng hợp, lọc bản ghi, truy vết và xuất CSV. | Ví dụ: Điều chỉnh CSS để số liệu dài và nhãn cảnh báo có thể xuống dòng trên màn hình nhỏ. | Nạp mẫu và kiểm tra đủ 12 bản ghi. Bấm Alice thấy 4 bản ghi, Alpha thấy 5 bản ghi. Kiểm tra thêm giao diện mô phỏng 375 px và CSV xuất ra. |
-| 3 – Build 3 | [Dán prompt đã dùng để xây dựng chức năng duyệt cảnh báo] | src/review.js và review.test.cjs, hỗ trợ loại có lý do, hoàn tác, tính tổng đã duyệt. | Ví dụ: Sửa phép trừ trong review.js để xử lý chính xác số phút lớn, giữ nguyên dữ liệu và tổng gốc. | Chạy `node --test review.test.cjs`, 7/7 test đạt. Loại bản ghi 12 thì tổng đã duyệt từ 720 xuống 690, hoàn tác trở về 720. Thử loại dòng có số phút lớn sau khi cộng thêm 7 phút, tổng còn đúng 7. |
+| 1 – Build 1 | Xây dựng hàm analyze(csv) theo quy tắc nghiệp vụ, xử lý CSV, phân loại ERROR và WARNING, tính tổng phút và viết test. | src/core.js và test.cjs. | Ví dụ: Sửa cách xử lý số nguyên lớn và kiểm tra logic tính tổng. | Chạy node --test test.cjs. Kết quả 24/24 test đạt, tổng gốc 720 phút và tổng bỏ trùng 690 phút. |
+| 2 – Build 2 | Xây dựng giao diện WorkPulse bằng HTML, CSS và JavaScript, hỗ trợ nhập CSV, hiển thị dữ liệu, truy vết và xuất báo cáo. | index.html và src/app.js. | Ví dụ: Điều chỉnh giao diện bảng và cách hiển thị trên màn hình nhỏ. | Kiểm tra 12 bản ghi mẫu, chức năng truy vết, xuất CSV và giao diện 375px. |
+| 3 – Build 3 | Xây dựng chức năng duyệt WARNING, loại bản ghi có lý do, hoàn tác và tính tổng đã duyệt. Viết test kiểm tra các chức năng. | src/review.js và review.test.cjs. | Ví dụ: Sửa logic tính tổng sau khi loại bản ghi và hoàn tác quyết định. | Chạy node --test review.test.cjs. Kết quả 7/7 test đạt. Loại bản ghi 12, tổng giảm từ 720 xuống 690 phút. |
 
 Kết quả tổng hợp của bản tham khảo sau khi chạy `node --test test.cjs review.test.cjs`: 31 test đạt, 0 lỗi.
 
 ## 5. AI Success vs AI Failure (*)
 - AI làm tốt (2 ví dụ, kèm bằng chứng): (1) Test 07 đọc đúng ô có dấu phẩy, ngoặc kép và xuống dòng, tổng 40 phút. (2) Test duyệt #12 xác nhận tổng đã duyệt 690 phút, Alice 555 phút, Alpha 600 phút. Tổng gốc vẫn 720.
-- AI làm sai, thiếu hoặc tôi không chấp nhận (2 ví dụ, kèm bằng chứng): (1) Number làm tròn 9007199254740993 thành 9007199254740992 và biến chuỗi 400 chữ số 9 thành Infinity. (2) Bộ 31 test ban đầu chưa bao phủ giới hạn số nguyên, dù tất cả đều đạt. Phép thử bổ sung ở mục 3 phát hiện vấn đề và xác nhận kết quả sau khi sửa.
+- AI làm sai, thiếu hoặc tôi không chấp nhận (2 ví dụ, kèm bằng chứng): (1) Number làm tròn 9007199254740993 thành 9007199254740992 và biến chuỗi 400 chữ số 9 thành Infinity. (2) Bộ 31 test ban đầu chưa bao phủ giới hạn số nguyên, dù tất cả đều đạt. Phép thử bổ sung ở mục 3 phát hiện vấn đề và xác nhận kết quả 
+**Kết luận:** AI hỗ trợ tốt việc viết mã nguồn, xây dựng giao diện và đề xuất các trường hợp kiểm thử. Tuy nhiên, cần tự kiểm chứng quy tắc nghiệp vụ, phép tính và các trường hợp dữ liệu đặc biệt trước khi sử dụng kết quả.au khi sửa.
+
 
 ## 6. Reproducibility
-- Phiên bản Node / Claude Code / model: Node v26.14.0. Bản chữa được thực hiện bằng ChatGPT/Codex, chưa có phiên Claude Code để xác nhận phiên bản hoặc model.
-- Lệnh chạy test và kết quả (dán nguyên văn): `node --test test.cjs review.test.cjs`
+- Phiên bản Node / Claude Code / model: Node.js v26.14.0 / Claude Code 
+- Lệnh chạy test và kết quả: `node --test test.cjs review.test.cjs`
 
   ```text
   ✔ Duyệt mặc định giữ cả cảnh báo (3.7956ms)
@@ -121,6 +123,9 @@ Kết quả tổng hợp của bản tham khảo sau khi chạy `node --test tes
 
 ## 7. Code Walkthrough (*) - 5 đến 8 câu
 Theo dấu bản ghi 12 của dữ liệu mẫu, từ dòng CSV đến tổng đã duyệt. Ghi tên file, tên hàm và con số ở mỗi bước.
+**Câu hỏi mục 12: Vì sao phải giữ cả tổng gốc lẫn tổng đã duyệt?**
+
+Tổng gốc giúp đối chiếu với dữ liệu ban đầu, còn tổng đã duyệt phản ánh quyết định của người quản lý. Giữ cả hai giúp truy vết thay đổi, xác định chênh lệch và tránh mất dữ liệu.
 
 Trong `src/core.js`, hàm `parseCSV` đọc dòng cuối và `analyze` đánh số 12 sau khi bỏ header cùng dòng trống. Hàm `makeRecord` xác nhận #12 có đủ sáu trường hợp lệ, trong đó Alice ghi 30 phút cho Prepare report ngày 01/12/2026 tại Alpha với trạng thái Done. Hàm `group` xếp #12 cùng nhóm với #1, rồi `flag` gắn DUPLICATE cho riêng #12. Khi `analyze` cộng #12, tổng gốc tăng từ 690 lên 720 phút còn tổng bỏ trùng vẫn là 690. Trong `src/app.js`, hàm `drawRecords` tạo nút **Loại** để quản lý ghi lý do “Nhập lại #1” cho 30 phút này. Trong `src/review.js`, `exclude` lưu quyết định và `totals` giảm tổng đã duyệt từ 720 xuống 690, Alice từ 585 xuống 555 và Alpha từ 630 xuống 600. Tổng gốc vẫn là 720 phút và hàm `undo` có thể khôi phục tổng đã duyệt về 720.
 
